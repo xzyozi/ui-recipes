@@ -1,0 +1,69 @@
+name: TypeScript CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check package.json presence
+        id: check_pkg
+        shell: bash
+        run: |
+          if [ -f package.json ]; then
+            echo "has_pkg=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_pkg=false" >> "$GITHUB_OUTPUT"
+            echo "No package.json found at repository root; skipping TypeScript checks."
+          fi
+
+      # pnpm のバージョンは package.json の packageManager で指定する。
+      - name: Setup pnpm
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js (LTS)
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'pnpm'
+
+      # ロックファイルと異なる依存は入れない（cooldown を通過した版だけを使う）。
+      - name: Install dependencies
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint check
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        run: pnpm run --if-present lint
+
+      - name: Type check
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        run: pnpm run --if-present typecheck
+
+      # recipes/*/example のテストとビルドは、ルートの test / build スクリプトから実行する。
+      - name: Unit test
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        run: pnpm run --if-present test
+
+      - name: Build
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        run: pnpm run --if-present build
