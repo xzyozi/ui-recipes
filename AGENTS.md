@@ -11,7 +11,7 @@ AIエージェント向けの入口です。詳しい内容は各参照先に置
 
 ## OSSの評価
 
-- OSSの評価は `vendor/reusable-assets/.agent/agents/oss-evaluator.md` に従う。
+- OSSの評価は `.agent/agents/oss-evaluator.md` に従う。
 - 評価の記録は `docs/oss-evaluations/<スロット名>/YYYYMMDD-<候補名>.md`、採否の判断は `docs/adr/` に置く。
 - 評価用のworktreeの外で、OSSをインストールしない。
 

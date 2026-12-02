@@ -4,12 +4,12 @@ document_type: "requirements"
 document_role: "requirement"
 ssot_scope: "ui_recipes_requirements"
 status: "draft"
-version: "0.1"
+version: "0.2"
 created_at: "2026-11-30"
-updated_at: "2026-11-30"
+updated_at: "2026-12-02"
 author: "xzyozi"
 owner: "xzyozi"
-purpose: "OSSを組み合わせたUIレシピの置き場（ui-recipes）と、OSS評価エージェント（reusable-assets）の要件を、実装前に確定させるため"
+purpose: "OSSを組み合わせたUIレシピの置き場（ui-recipes）と、OSS評価エージェントの要件を、実装前に確定させるため"
 related_documents:
   - "ドキュメントガバナンス（相対パス: ../README.md）"
   - "用語集（相対パス: ../../CONTEXT.md）"
@@ -24,11 +24,11 @@ related_documents:
 
 ## 2. 対象範囲
 
-| 対象                                        | 置き場所                                                        | 本書の章 |
-| ------------------------------------------- | --------------------------------------------------------------- | -------- |
-| ui-recipes（UIのレシピ、評価結果）          | `Desktop\SCRIPT\web\ui-recipes`（新規、作成はユーザー）         | 4、6、7  |
-| OSS評価エージェント、評価文書のテンプレート | `reusable-assets`（git化し、`tmp\` の外へ移す。作業はユーザー） | 5        |
-| 最初のレシピ（差分ビューア）                | `ui-recipes/recipes/diff-viewer/`                               | 6        |
+| 対象                                        | 置き場所                                                                         | 本書の章 |
+| ------------------------------------------- | -------------------------------------------------------------------------------- | -------- |
+| ui-recipes（UIのレシピ、評価結果）          | `Desktop\SCRIPT\web\ui-recipes`（新規、作成はユーザー）                          | 4、6、7  |
+| OSS評価エージェント、評価文書のテンプレート | `ui-recipes/.agent/agents/`、`ui-recipes/docs/oss-evaluations/TEMPLATE/`（D-14） | 5        |
+| 最初のレシピ（差分ビューア）                | `ui-recipes/recipes/diff-viewer/`                                                | 6        |
 
 範囲外とするもの：
 
@@ -40,23 +40,23 @@ related_documents:
 
 壁打ちで決めた事項を、要件の根拠として次に示す。
 
-| ID         | 決定内容                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| D-1, D-2   | 自分のアプリで共有する、OSSを組み合わせた部品集にする。重点は組み合わせる層に置く                                                            |
-| D-3        | 他のOSSを検討する作業をエージェントで行える仕組みを持つ                                                                                      |
-| D-4        | レシピは、スロット・既定のアダプタ・プリセットで構成する。スロットにするのは、OSSを替える可能性がある部分だけ                                |
-| D-5        | OSSの選定基準は足切りの条件 G-1〜G-5 と比較の項目 S-1〜S-5 の2段階（5.3）                                                                    |
-| D-6, D-13  | エージェントの本文は `reusable-assets/.agent/agents/` に置く                                                                                 |
-| D-7        | エージェントは評価用のworktreeの中でだけ、調査・インストール・試作を自動で行う（5.4）                                                        |
-| D-8        | 入口は `AGENTS.md` だけにする                                                                                                                |
-| D-9, D-18  | レシピから始める。昇格は利用者が必要と判断したときに検討する                                                                                 |
-| D-10       | OSSはsubmoduleにせず、npmレジストリからインストールする                                                                                      |
-| D-11       | 骨組み → 差分ビューアの評価 → レシピ作成 → git-lookoutへの取り込み、の順に進める                                                             |
-| D-12       | 開発時のランタイムはNode、パッケージマネージャーはpnpm、lint・formatはBiome、バンドラはVite（Rolldown）                                      |
-| D-14       | `reusable-assets` を ui-recipes の `vendor/reusable-assets` にsubmoduleとして取り込む。各アプリは ui-recipes を `--recursive` なしで取り込む |
-| D-15       | ui-recipes は DEFAULT_PROJECT の main から、共通して使えるものだけを一度コピーして作る                                                       |
-| D-16, D-17 | 差分の入力の形と、React・Node・ブラウザの対応範囲は、検証で決める（8章）                                                                     |
-| D-18       | レシピの取り込み先の記録は、利用者側（各アプリ）で管理する                                                                                   |
+| ID         | 決定内容                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| D-1, D-2   | 自分のアプリで共有する、OSSを組み合わせた部品集にする。重点は組み合わせる層に置く                                                 |
+| D-3        | 他のOSSを検討する作業をエージェントで行える仕組みを持つ                                                                           |
+| D-4        | レシピは、スロット・既定のアダプタ・プリセットで構成する。スロットにするのは、OSSを替える可能性がある部分だけ                     |
+| D-5        | OSSの選定基準は足切りの条件 G-1〜G-5 と比較の項目 S-1〜S-5 の2段階（5.3）                                                         |
+| D-6, D-13  | エージェントの本文は ui-recipes の `.agent/agents/` に置く                                                                        |
+| D-7        | エージェントは評価用のworktreeの中でだけ、調査・インストール・試作を自動で行う（5.4）                                             |
+| D-8        | 入口は `AGENTS.md` だけにする                                                                                                     |
+| D-9, D-18  | レシピから始める。昇格は利用者が必要と判断したときに検討する                                                                      |
+| D-10       | OSSはsubmoduleにせず、npmレジストリからインストールする                                                                           |
+| D-11       | 骨組み → 差分ビューアの評価 → レシピ作成 → git-lookoutへの取り込み、の順に進める                                                  |
+| D-12       | 開発時のランタイムはNode、パッケージマネージャーはpnpm、lint・formatはBiome、バンドラはVite（Rolldown）                           |
+| D-14       | OSS評価エージェントと評価文書のテンプレートは、別リポジトリにせず ui-recipes の中に置く。submoduleは使わない（2026-12-02 に変更） |
+| D-15       | ui-recipes は DEFAULT_PROJECT の main から、共通して使えるものだけを一度コピーして作る                                            |
+| D-16, D-17 | 差分の入力の形と、React・Node・ブラウザの対応範囲は、検証で決める（8章）                                                          |
+| D-18       | レシピの取り込み先の記録は、利用者側（各アプリ）で管理する                                                                        |
 
 ## 4. ui-recipes の共通要件
 
@@ -67,7 +67,7 @@ ui-recipes/
 ├─ AGENTS.md                      # 入口。レシピの取り込み手順と、OSS評価エージェントへの参照
 ├─ README.md                      # 目的、構成、DEFAULT_PROJECT の取り込み元コミット
 ├─ CONTEXT.md                     # 用語集（スロット、アダプタ、プリセット、レシピ）
-├─ vendor/reusable-assets/        # submodule（D-14）
+├─ .agent/agents/oss-evaluator.md # OSS評価エージェントの本文（D-14）
 ├─ recipes/
 │  └─ <レシピ名>/
 │     ├─ README.md                # 使うOSS、組み合わせ方、取り込み手順
@@ -77,7 +77,9 @@ ui-recipes/
 │     └─ example/                 # 動作確認用の最小アプリ（package.json とロックファイルを持つ）
 ├─ docs/                          # DEFAULT_PROJECT の文書体系
 │  ├─ adr/                        # OSSの採用・不採用の判断（ADR）
-│  └─ oss-evaluations/<スロット名>/   # 評価の記録（ADRの根拠）
+│  └─ oss-evaluations/
+│     ├─ TEMPLATE/                # 評価の記録のテンプレート
+│     └─ <スロット名>/            # 評価の記録（ADRの根拠）
 ├─ pnpm-workspace.yaml            # recipes/*/example をワークスペースにする
 ├─ biome.json
 └─ .github/
@@ -89,10 +91,10 @@ ui-recipes/
 
 | ID    | 要件                                                                                   | 受け入れ条件                                                                                     |
 | ----- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| UR-01 | 各アプリは ui-recipes を `vendor/ui-recipes` にsubmoduleとして取り込める               | `git submodule add` 後、`--recursive` なしで `recipes/` と `docs/` が参照できる                  |
+| UR-01 | 各アプリは ui-recipes を `vendor/ui-recipes` にsubmoduleとして取り込める               | `git submodule add` 後、`recipes/` と `docs/` が参照できる                                       |
 | UR-02 | レシピは、アプリの `src/` にコピーして使える                                           | コピーしたコードが、`recipes/<名前>/README.md` に書かれたOSSを `pnpm add` するだけでビルドできる |
 | UR-03 | コピーしたファイルの先頭に、取り込み元を示すコメントを付ける                           | `// from ui-recipes/recipes/<名前>@<commit>` の形式。付与は利用者側の取り込み手順で行う（D-18）  |
-| UR-04 | `AGENTS.md` にレシピの取り込み手順と、OSS評価エージェントへの参照を書く                | 「OSSの評価は `vendor/reusable-assets/.agent/agents/oss-evaluator.md` に従う」の1行がある        |
+| UR-04 | `AGENTS.md` にレシピの取り込み手順と、OSS評価エージェントへの参照を書く                | 「OSSの評価は `.agent/agents/oss-evaluator.md` に従う」の1行がある                               |
 | UR-05 | OSSの採否の判断はADRとして `docs/adr/` に、評価の記録は `docs/oss-evaluations/` に置く | ADRから評価の記録へ相対リンクでたどれる                                                          |
 
 ### 4.3 非機能要件
@@ -123,16 +125,18 @@ ui-recipes/
 - 取り込み作業は、ユーザーが ui-recipes を作成した後に行う。DEFAULT_PROJECT 側は `git show main:<path>` などで読み出し、作業中のブランチを切り替えない。
 - 文書検証CI（`validate_docs.py`）はPythonを使うため、CIにはNodeとPythonの両方が必要になる。
 
-## 5. OSS評価エージェントの要件（reusable-assets）
+## 5. OSS評価エージェントの要件
 
 ### 5.1 配置
 
+ui-recipes の中に置く（D-14）。
+
 ```text
-reusable-assets/
+ui-recipes/
 ├─ .agent/
 │  ├─ README.md                   # .agent/ の構成と参照方法
 │  └─ agents/oss-evaluator.md     # 本文：役割、手順、許可範囲、出力形式
-└─ workflow/10.templates/
+└─ docs/oss-evaluations/TEMPLATE/
    └─ TEMPLATE_OSS評価.md          # 評価の記録のテンプレート
 ```
 
@@ -140,7 +144,7 @@ reusable-assets/
 
 | ID    | 要件                                                          | 受け入れ条件                                                                                |
 | ----- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| ER-01 | 「`<スロット名>` のOSS評価をして」の指示で起動できる          | 利用側リポジトリの `AGENTS.md` からの参照だけで、手順を最後まで実行できる                   |
+| ER-01 | 「`<スロット名>` のOSS評価をして」の指示で起動できる          | ui-recipes の `AGENTS.md` からの参照だけで、手順を最後まで実行できる                        |
 | ER-02 | 候補を足切りの条件（5.3）で絞り込み、通った候補だけを比較する | 評価の記録に、候補ごとの足切りの結果と根拠（URL、確認日）がある                             |
 | ER-03 | 比較の項目（5.3）について、試作で確かめた結果を記録する       | S-1 はスロットの要件ごとの結果、S-2 は実測した値がある                                      |
 | ER-04 | 評価の記録と、採否の判断のADR案を作る                         | 記録は `docs/oss-evaluations/<スロット名>/YYYYMMDD-<候補名>.md`、ADR案は `docs/adr/` に置く |
@@ -178,6 +182,7 @@ reusable-assets/
 | 試作アダプタの作成、ビルド、テスト                 | 自動     | 評価用のworktree（ブランチ `eval/<スロット名>-<候補名>`）の中だけ             |
 | 評価の記録とADR案の作成、コミット                  | 自動     | 同じworktreeの中                                                              |
 | worktreeの削除                                     | 自動     | 評価の記録をコミットした後                                                    |
+| push、PRの作成                                     | 承認後   | ユーザーが承認した場合だけ                                                    |
 | main・develop へのマージ、既定のアダプタの切り替え | 人が行う | エージェントはPRの下書きまで                                                  |
 
 - エージェントの起動を、worktree内でのインストールの明示依頼とみなす（D-7）。
@@ -237,7 +242,7 @@ v0.1 では扱わないもの：単語単位の差分、行へのコメント、
 | O-4 | 対応するブラウザ                                                          | 6.4 の手順2〜4      | 利用するアプリの利用環境                                                       |
 | O-5 | DN-01 の行数の閾値                                                        | 6.4 の手順4         | git-lookout で扱う実際のファイル                                               |
 | O-6 | `.gemini/`、`issue-management.yml`、`.gitignore.git_default` を取り込むか | ui-recipes の作成時 | Gemini CLI を使うか、Issue管理のワークフローを使うか                           |
-| O-7 | `reusable-assets` の移動先とGitHubでの公開範囲                            | git化の前           | cim2an-mapper 由来の社内固有の情報（Gitea、社内手順など）が残っていないか      |
+| O-7 | （取り下げ）`reusable-assets` の移動先とGitHubでの公開範囲                | ―                   | D-14 の変更で `reusable-assets` を使わなくなったため不要（2026-12-02）         |
 
 ## 9. 確認した事実
 
