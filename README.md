@@ -9,6 +9,7 @@
 | `recipes/<レシピ名>/`                      | レシピ。スロット（`src/slots/`）、既定のアダプタ（`src/adapters/`）、プリセット（`src/presets/`）、動作確認用の最小アプリ（`example/`） |
 | `docs/adr/`                                | OSSの採用・不採用の判断（ADR）                                                                                                          |
 | `docs/oss-evaluations/<スロット名>/`       | OSS評価の記録。ADRの根拠                                                                                                                |
+| `evaluations/<スロット名>/<候補名>/`       | OSS評価の試作。PRのCI（`oss-eval.yml`）で検証し、ADRが決まったら削除する                                                                |
 | `docs/features/ui-recipes-requirements.md` | 要件定義                                                                                                                                |
 | `.agent/agents/`                           | AIエージェントの本文（OSS評価エージェント）                                                                                             |
 | `AGENTS.md`                                | AIエージェント向けの入口                                                                                                                |

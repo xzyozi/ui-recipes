@@ -1,0 +1,99 @@
+name: OSS evaluation
+
+# OSS評価の試作（evaluations/<スロット名>/<候補名>/）を、PRごとに検証する。
+# 手順と選定基準は .agent/agents/oss-evaluator.md と docs/features/ui-recipes-requirements.md の 5章。
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - "evaluations/**"
+      - ".github/workflows/oss-eval.yml"
+      - ".github/scripts/ossEvalCheck.mjs"
+  workflow_dispatch:
+
+# 候補のパッケージのコードを実行するため、書き込み権限とシークレットを渡さない。
+# フォークからのPRでも安全なように、pull_request_target は使わない。
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: List candidates
+        id: list
+        shell: bash
+        run: |
+          dirs=""
+          if [ -d evaluations ]; then
+            dirs=$(find evaluations -mindepth 3 -maxdepth 3 -name package.json -not -path '*/node_modules/*' -printf '%h\n' | sort)
+          fi
+          if [ -z "$dirs" ]; then
+            echo "has_candidates=false" >> "$GITHUB_OUTPUT"
+            echo "No candidates under evaluations/; skipping OSS evaluation."
+          else
+            echo "has_candidates=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "dirs<<EOF"
+              echo "$dirs"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup pnpm
+        if: steps.list.outputs.has_candidates == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js (LTS)
+        if: steps.list.outputs.has_candidates == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+
+      # 候補ごとに、前提の確認 → インストール → 足切り → ビルド → テスト → 計測 の順に実行する。
+      # 1つの候補が失敗しても、残りの候補は続けて検証し、最後にまとめて失敗にする。
+      # インストールは、ロックファイルどおり、スクリプトを実行せずに行う。
+      # cooldown は試作の pnpm-workspace.yaml の minimumReleaseAge で効かせる（precheck で確認する）。
+      - name: Evaluate candidates
+        if: steps.list.outputs.has_candidates == 'true'
+        shell: bash
+        env:
+          DIRS: ${{ steps.list.outputs.dirs }}
+        run: |
+          failed=()
+          while IFS= read -r dir; do
+            [ -n "$dir" ] || continue
+            echo "::group::$dir"
+            echo "## $dir" >> "$GITHUB_STEP_SUMMARY"
+            if node .github/scripts/ossEvalCheck.mjs precheck "$dir" \
+              && (cd "$dir" && pnpm install --frozen-lockfile --ignore-scripts) \
+              && node .github/scripts/ossEvalCheck.mjs gate "$dir" \
+              && (cd "$dir" && pnpm run build) \
+              && (cd "$dir" && pnpm run test) \
+              && node .github/scripts/ossEvalCheck.mjs measure "$dir"; then
+              echo "結果: 成功" >> "$GITHUB_STEP_SUMMARY"
+            else
+              failed+=("$dir")
+              echo "結果: **失敗**（ログの「$dir」のグループを確認する）" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "::endgroup::"
+          done <<< "$DIRS"
+          if [ "${#failed[@]}" -gt 0 ]; then
+            printf 'Failed: %s\n' "${failed[@]}"
+            exit 1
+          fi
