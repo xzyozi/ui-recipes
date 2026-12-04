@@ -30,6 +30,8 @@
 1. 作業ツリーに未コミットの変更がない。
 2. `node` と `pnpm` が使える（`node --version`、`pnpm --version`）。
 3. pnpm のcooldownが有効（`pnpm config get minimumReleaseAge` が `4320` 以上）。
+
+1〜3 は、`bash .devcontainer/check-env.sh` でまとめて確認できます。このスクリプトは、Node.js、pnpm の版、npm のcooldown、Python、npmレジストリへの接続も確かめます。NG が出た項目は、評価を始めずにユーザーに報告します。
 4. スロットの要件が文書になっている。要件定義（`docs/features/ui-recipes-requirements.md`）、またはレシピの `README.md` から読む。
 
 スロットの要件には、記録の中で `R-1`、`R-2` … と番号を付けます。要件定義の未決事項がスロットの要件に関わる場合は、評価で置いた仮定を記録に書きます。
