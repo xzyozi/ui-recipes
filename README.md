@@ -41,6 +41,18 @@ python .github/scripts/validate_docs.py docs README.md
 node .github/scripts/validateMermaidMarkdown.mjs --all
 ```
 
+## CI
+
+| ワークフロー                                | 内容                                                                                                                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`                                    | CI契約 `.github/ci.sh` を実行する。CI用スクリプトの構文と、`ossEvalCheck.mjs` のテスト                                                       |
+| `repo-hygiene.yml`                          | actionlint によるワークフローの検査と、改行コード（LF）の検査                                                                                |
+| `validate-docs.yml`、`validate-mermaid.yml` | 文書の検証                                                                                                                                   |
+| `ci-typescript.yml`                         | レシピの lint、型検査、テスト、ビルド。ルートに `package.json` ができるまでは何もしない。`package.json` がある場合は `pnpm-lock.yaml` も必須 |
+| `oss-eval.yml`                              | OSS評価の試作（`evaluations/`）の検証                                                                                                        |
+
+GitHub Actions の更新は、Dependabot（`.github/dependabot.yml`、cooldown 3日）がPRにします。
+
 ## テンプレートの取り込み元
 
-`docs/`、`.github/`、`CONTEXT.md`、`.gitattributes`、`.gitignore` は、[DEFAULT_PROJECT](https://github.com/xzyozi/DEFAULT_PROJECT) の main（コミット `abe5e94`、2026-11-27）から取り込みました。Python専用のファイルとCIは取り込んでいません。
+`docs/`、`.github/`、`CONTEXT.md`、`.gitattributes`、`.gitignore` は、[DEFAULT_PROJECT](https://github.com/xzyozi/DEFAULT_PROJECT) の main（コミット `abe5e94`、2026-11-27）から取り込みました。その後、main のコミット `f0689fc` までの、CI と文書検証の更新を反映しています。Python専用のファイルとCIは取り込んでいません。

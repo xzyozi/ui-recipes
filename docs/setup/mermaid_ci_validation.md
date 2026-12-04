@@ -4,9 +4,9 @@ document_type: "environment_setup_procedure"
 document_role: "procedure"
 ssot_scope: "environment_setup"
 status: "draft"
-version: "1.1"
+version: "1.2"
 created_at: "2026-10-28"
-updated_at: "2026-11-05"
+updated_at: "2026-11-27"
 author: "プロジェクトチーム"
 owner: "プロジェクトチーム"
 purpose: "docs/ 配下とルートREADME.mdに含まれる Markdown のMermaid図を CI で自動検証する仕様と手順を示すため"
@@ -24,7 +24,7 @@ related_documents:
 ## 対象
 
 - 対象ファイル: `docs/**/*.md`、`README.md`
-- 対象ブロック: ` ```mermaid ` で開始するフェンスドコードブロック
+- 対象ブロック: ` ```mermaid ` または `~~~mermaid` で開始するフェンスドコードブロック
 - 検証対象の変更種別: 追加・変更・コピー・リネーム
 - 削除されたファイルは検証しない。
 
@@ -40,17 +40,27 @@ related_documents:
 
 Mermaid検証ワークフローは、次の場合に実行する。
 
-- `main` または `develop` に対するPRで `docs/**/*.md` または `README.md` が変更された場合
-- `main` または `develop` へのpushで `docs/**/*.md` または `README.md` が変更された場合
+- `main` または `develop` に対するPRで、`docs/**/*.md`、`README.md`、検証スクリプト（`.github/scripts/validateMermaidMarkdown.mjs`）、ワークフロー自体（`.github/workflows/validate-mermaid.yml`）のいずれかが変更された場合
+- `main` または `develop` へのpushで、同じファイルのいずれかが変更された場合
 - `workflow_dispatch` による手動実行
 
-通常のPR・pushでは差分ファイルだけを検証する。手動実行では `docs/**/*.md` とルートの `README.md` を検証できるようにし、導入時のベースライン確認や定期的な全件確認に使用する。
+通常のPR・pushでは差分ファイルだけを検証する。比較元コミットが存在しない場合（force push など）は、警告を出して `docs/**/*.md` とルートの `README.md` を全件検証する。手動実行でも同じ範囲を全件検証し、導入時のベースライン確認や定期的な全件確認に使用する。
+
+同一ブランチ・PRへの連続pushでは、古い実行をキャンセルする（`concurrency`）。ジョブは15分でタイムアウトする。
+
+### 必須チェックにする場合の注意
+
+`paths` フィルタによりワークフローがスキップされると、必須チェックとして設定したジョブは pending のままになる。必須チェックにする場合は、`paths` を外してジョブ内で変更有無を判定する構成に変更する。現状は必須チェックにしていない。
 
 ## 依存関係と再現性
 
 Mermaid CLIはJavaScript実装であるため、GitHub Actionsのジョブ内でのみNode.jsを利用する。開発者のローカル環境にNode.jsの導入は必須ではない。
 
-CI内で `npx --yes --package @mermaid-js/mermaid-cli@11.4.2 mmdc` を実行し、Mermaid CLIの直接依存を完全固定する。開発者のローカル環境に `package.json`、`package-lock.json`、npmの導入は不要とする。`@latest` のような都度の最新版取得は使用せず、npmのキャッシュでCIの再実行を高速化する。
+CI内で `npx --yes --package @mermaid-js/mermaid-cli@<version> mmdc` を実行し、Mermaid CLIの直接依存を完全固定する。`<version>` は検証スクリプトの定数 `MERMAID_CLI_VERSION` を正本とし、バージョン変更はスクリプトの1か所だけで済む。ワークフローのキャッシュキーはスクリプトのハッシュから作るため、バージョンを変更するとキャッシュも作り直される。
+
+開発者のローカル環境に `package.json`、`package-lock.json`、npmの導入は不要とする。`@latest` のような都度の最新版取得は使用せず、npmのキャッシュ（`~/.npm`）とPuppeteerのブラウザキャッシュ（`~/.cache/puppeteer`）でCIの再実行を高速化する。
+
+Mermaidブロックの検出は、CommonMarkに合わせて ` ``` ` と `~~~`、3個以上のフェンスに対応する。
 
 検証用の一時 `.mmd` とSVGはOSの一時ディレクトリにのみ出力し、リポジトリへ保存しない。
 

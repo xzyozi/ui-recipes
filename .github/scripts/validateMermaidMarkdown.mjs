@@ -5,7 +5,10 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { basename, join, relative, resolve } from "node:path";
 
-const MERMAID_CLI_PACKAGE = "@mermaid-js/mermaid-cli@11.4.2";
+// Mermaid CLI のバージョンはこの定数だけで管理する。
+// validate-mermaid.yml のキャッシュキーは、このファイルのハッシュから作る。
+const MERMAID_CLI_VERSION = "11.4.2";
+const MERMAID_CLI_PACKAGE = `@mermaid-js/mermaid-cli@${MERMAID_CLI_VERSION}`;
 const EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 const REPOSITORY_ROOT = resolve(import.meta.dirname, "..", "..");
 const DOCS_DIRECTORY = join(REPOSITORY_ROOT, "docs");
@@ -58,6 +61,24 @@ const normalizeBaseRevision = (revision) => (revision === "0".repeat(40) ? EMPTY
 const runGit = (argumentsList) => execFileSync("git", argumentsList, { cwd: REPOSITORY_ROOT, encoding: "utf8" });
 
 /**
+ * Check whether a Git revision exists in the local repository.
+ *
+ * Args:
+ *     revision: Git revision to look up.
+ *
+ * Returns:
+ *     True if the revision resolves to an object, otherwise false.
+ */
+const isResolvableRevision = (revision) => {
+    try {
+        runGit(["cat-file", "-e", `${revision}^{object}`]);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+/**
  * Collect Markdown files changed between two revisions.
  *
  * Args:
@@ -107,11 +128,17 @@ const extractMermaidBlocks = (filePath) => {
     let content = [];
     let startLine = null;
 
+    let fence = null;
+
     lines.forEach((line, lineIndex) => {
-        if (startLine === null && /^\s*```mermaid\s*$/.test(line)) {
+        // CommonMark に合わせ、``` と ~~~、3個以上のフェンスを許容する。
+        // 閉じフェンスは開きと同じ文字で、同じ長さ以上とする。
+        const opening = startLine === null ? /^\s*(`{3,}|~{3,})\s*mermaid\s*$/.exec(line) : null;
+        if (opening) {
+            fence = opening[1];
             startLine = lineIndex + 1;
             content = [];
-        } else if (startLine !== null && /^\s*```\s*$/.test(line)) {
+        } else if (startLine !== null && new RegExp(`^\\s*${fence[0]}{${fence.length},}\\s*$`).test(line)) {
             if (content.join("\n").trim().length === 0) {
                 throw new Error(`${filePath}:${startLine}: Mermaid block is empty.`);
             }
@@ -205,7 +232,13 @@ const validateMermaid = (filePaths) => {
 
 try {
     const options = parseArguments();
-    const files = options.all
+    let useAll = options.all;
+    if (!useAll && !isResolvableRevision(normalizeBaseRevision(options.base))) {
+        // force push などで比較元が存在しない場合は、差分が取れないため全件を検証する。
+        console.warn(`Base revision ${options.base} is not available; validating all Markdown files under docs and the root README.`);
+        useAll = true;
+    }
+    const files = useAll
         ? [...collectAllMarkdownFiles(), relative(REPOSITORY_ROOT, ROOT_README)]
         : collectChangedMarkdownFiles(options.base, options.head);
     validateMermaid(files);

@@ -3,8 +3,26 @@ name: TypeScript CI
 on:
   push:
     branches: [ main, develop ]
+    paths:
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "biome.json"
+      - ".github/workflows/ci-typescript.yml"
   pull_request:
     branches: [ main, develop ]
+    paths:
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "biome.json"
+      - ".github/workflows/ci-typescript.yml"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +63,15 @@ jobs:
         with:
           node-version: 'lts/*'
           cache: 'pnpm'
+
+      - name: Require pnpm lockfile
+        if: steps.check_pkg.outputs.has_pkg == 'true'
+        shell: bash
+        run: |
+          if [ ! -f pnpm-lock.yaml ]; then
+            echo "pnpm-lock.yaml is required when package.json is present." >&2
+            exit 1
+          fi
 
       # ロックファイルと異なる依存は入れない（cooldown を通過した版だけを使う）。
       - name: Install dependencies
