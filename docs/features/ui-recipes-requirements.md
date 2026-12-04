@@ -126,6 +126,8 @@ ui-recipes/
 
 - 取り込み作業は、ユーザーが ui-recipes を作成した後に行う。DEFAULT_PROJECT 側は `git show main:<path>` などで読み出し、作業中のブランチを切り替えない。
 - 文書検証CI（`validate_docs.py`）はPythonを使うため、CIにはNodeとPythonの両方が必要になる。
+- 2026-12-03 に、DEFAULT_PROJECT の main（コミット `f0689fc`）までの CI と文書検証の更新を反映した（`ci.yml` の契約の判定、`repo-hygiene.yml`、`dependabot.yml`、検証ワークフローの起動条件、Mermaid のフェンスの扱い）。Python 用の起動条件と、npm 用のロックファイルの要求は、ui-recipes に合わせて外すか pnpm に置き換えた。以降も、DEFAULT_PROJECT の更新は必要なものだけを差分で反映する。
+- `templates/typescript/` の `biome.json`・`tsconfig.json`・`package.json` は、`pnpm-lock.yaml` を作れる環境で、最初のレシピ（`recipes/diff-viewer/`）と同時に取り込む。ロックファイルなしに `package.json` を置くと、`ci-typescript.yml` が失敗するため。
 
 ## 5. OSS評価エージェントの要件
 

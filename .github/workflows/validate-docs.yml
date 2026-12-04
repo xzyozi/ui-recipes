@@ -11,14 +11,18 @@ on:
       - "docs/**/*.md"
       - "README.md"
       - ".github/scripts/validate_docs.py"
+      - ".github/scripts/validateMermaidMarkdown.mjs"
       - ".github/workflows/validate-docs.yml"
+      - ".github/workflows/validate-mermaid.yml"
   pull_request:
     branches: [main, develop]
     paths:
       - "docs/**/*.md"
       - "README.md"
       - ".github/scripts/validate_docs.py"
+      - ".github/scripts/validateMermaidMarkdown.mjs"
       - ".github/workflows/validate-docs.yml"
+      - ".github/workflows/validate-mermaid.yml"
   workflow_dispatch:
 
 permissions:
