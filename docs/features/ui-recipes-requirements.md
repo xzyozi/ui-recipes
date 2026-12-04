@@ -4,9 +4,9 @@ document_type: "requirements"
 document_role: "requirement"
 ssot_scope: "ui_recipes_requirements"
 status: "draft"
-version: "0.3"
+version: "0.4"
 created_at: "2026-11-30"
-updated_at: "2026-12-03"
+updated_at: "2026-12-04"
 author: "xzyozi"
 owner: "xzyozi"
 purpose: "OSSを組み合わせたUIレシピの置き場（ui-recipes）と、OSS評価エージェントの要件を、実装前に確定させるため"
@@ -57,6 +57,7 @@ related_documents:
 | D-15       | ui-recipes は DEFAULT_PROJECT の main から、共通して使えるものだけを一度コピーして作る                                             |
 | D-16, D-17 | 差分の入力の形と、React・Node・ブラウザの対応範囲は、検証で決める（8章）                                                           |
 | D-18       | レシピの取り込み先の記録は、利用者側（各アプリ）で管理する                                                                         |
+| D-20       | OSS評価の実行環境は Codespaces とし、設定を `.devcontainer/` に置く。Node.js と pnpm は、開発用PCには入れない（2026-12-04）        |
 | D-19       | OSS評価の試作は `evaluations/` にコミットし、PRのCIで足切り・ビルド・テストを検証する。ADRが決まったら試作を削除する（2026-12-03） |
 
 ## 4. ui-recipes の共通要件
@@ -69,6 +70,7 @@ ui-recipes/
 ├─ README.md                      # 目的、構成、DEFAULT_PROJECT の取り込み元コミット
 ├─ CONTEXT.md                     # 用語集（スロット、アダプタ、プリセット、レシピ）
 ├─ .agent/agents/oss-evaluator.md # OSS評価エージェントの本文（D-14）
+├─ .devcontainer/                 # Codespaces の設定。pnpm の導入と前提の確認（D-20）
 ├─ recipes/
 │  └─ <レシピ名>/
 │     ├─ README.md                # 使うOSS、組み合わせ方、取り込み手順

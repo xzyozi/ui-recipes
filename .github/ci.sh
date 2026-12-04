@@ -16,5 +16,11 @@ for script in .github/scripts/*.mjs; do
   node --check "$script"
 done
 
+echo "== Codespaces の設定 =="
+python3 -c 'import json; json.load(open(".devcontainer/devcontainer.json", encoding="utf-8"))'
+for script in .devcontainer/*.sh; do
+  bash -n "$script"
+done
+
 echo "== ossEvalCheck.mjs のテスト =="
 node --test .github/scripts/ossEvalCheck.test.mjs

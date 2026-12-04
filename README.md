@@ -12,6 +12,7 @@
 | `evaluations/<スロット名>/<候補名>/`       | OSS評価の試作。PRのCI（`oss-eval.yml`）で検証し、ADRが決まったら削除する                                                                |
 | `docs/features/ui-recipes-requirements.md` | 要件定義                                                                                                                                |
 | `.agent/agents/`                           | AIエージェントの本文（OSS評価エージェント）                                                                                             |
+| `.devcontainer/`                           | Codespaces の設定。OSS評価の実行環境（Node.js、pnpm、cooldown）                                                                         |
 | `AGENTS.md`                                | AIエージェント向けの入口                                                                                                                |
 | `CONTEXT.md`                               | 用語集                                                                                                                                  |
 
@@ -40,6 +41,22 @@ OSSはsubmoduleにせず、アプリで `pnpm add` してnpmレジストリか�
 python .github/scripts/validate_docs.py docs README.md
 node .github/scripts/validateMermaidMarkdown.mjs --all
 ```
+
+## OSS評価の実行環境（Codespaces）
+
+OSS評価は、Node.js と pnpm がある環境で実行します。`.devcontainer/` に Codespaces の設定があります。
+
+1. GitHub の ui-recipes で、`develop` から Codespace を作ります。
+2. 作成後に `.devcontainer/post-create.sh` が自動で実行されます。内容は、pnpm 12 の導入、npm と pnpm の cooldown の設定、`.devcontainer/check-env.sh` による確認です。
+3. 後から確かめ直すときは、`bash .devcontainer/check-env.sh` を実行します。すべて `OK` なら、エージェントに評価を指示できます。
+
+| 入れるもの | 版                                | 方法                                             |
+| ---------- | --------------------------------- | ------------------------------------------------ |
+| Node.js    | LTS                               | devcontainer の feature                          |
+| Python     | 3.12                              | devcontainer の feature（`validate_docs.py` 用） |
+| pnpm       | 12.x（公開から3日以上たった最新） | `post-create.sh`（`npm install -g`）             |
+
+cooldown は、npm が `min-release-age` を3日、pnpm が `minimumReleaseAge` を `4320`（分）にします。pnpm は、グローバル設定のほかに、試作ごとの `pnpm-workspace.yaml` でも指定します。
 
 ## CI
 
